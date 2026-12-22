@@ -1,0 +1,16 @@
+{
+  "name": "eshop",
+  "version": "1.0.0",
+  "description": "E-commerce store (cash on delivery) built with Node.js built-in modules only - no npm packages needed",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "reset": "node scripts/reset.js"
+  }
+}
