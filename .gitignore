@@ -2,3 +2,6 @@ node_modules/
 data/
 outbox/
 *.log
+test-results/
+playwright-report/
+blob-report/
