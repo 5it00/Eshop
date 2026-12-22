@@ -78,7 +78,7 @@ function layout(ctx, { title, body, admin = false, seller = false }) {
     </form>
     <nav class="main-nav">
       <a href="/products">Products</a>
-      ${!user || !ctx.seller() ? '<a href="/sell" data-testid="sell-link">Sell on EShop</a>' : ''}
+      ${!user || (user.role !== 'admin' && !ctx.seller()) ? '<a href="/sell" data-testid="sell-link">Sell on EShop</a>' : ''}
       <a href="/cart" data-testid="cart-link">Cart (<span data-testid="cart-count">${ctx.cartCount()}</span>)</a>
       ${nav}
     </nav>

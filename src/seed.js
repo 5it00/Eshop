@@ -38,7 +38,25 @@ const SAMPLE = {
     ['Sports Socks (3 pairs)', 899, 0, 'Breathable socks with cushioned soles.'],
   ],
 };
-const IMAGE = { Electronics: '/img/electronics.svg', 'Home & Kitchen': '/img/home.svg', Clothing: '/img/clothing.svg' };
+// Each sample product has its own picture in public/img/products/<slug>.svg (KAN-49).
+const OLD_PLACEHOLDERS = ['/img/electronics.svg', '/img/home.svg', '/img/clothing.svg'];
+const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const pictureFor = (name) => {
+  const rel = `/img/products/${slug(name)}.svg`;
+  return fs.existsSync(path.join(__dirname, '..', 'public', rel)) ? rel : '';
+};
+
+// Gives sample products that still show an old category placeholder their own
+// picture. Photos that an admin or seller set themselves are left alone.
+function upgradeSamplePictures() {
+  let n = 0;
+  for (const p of db.prepare('SELECT id, name, images FROM products').all()) {
+    if (!OLD_PLACEHOLDERS.includes(String(p.images).trim())) continue;
+    const pic = pictureFor(p.name);
+    if (pic) { db.prepare('UPDATE products SET images = ? WHERE id = ?').run(pic, p.id); n += 1; }
+  }
+  return n;
+}
 
 function seed() {
   const notes = [];
@@ -69,13 +87,15 @@ function seed() {
       for (const [name, price, stock, desc] of items) {
         minutes += 7;
         db.prepare(`INSERT INTO products (category_id, name, description, price_cents, stock, images, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, datetime('now', ?))`).run(catId, name, desc, price, stock, IMAGE[cat], `-${minutes} minutes`);
+          VALUES (?, ?, ?, ?, ?, ?, datetime('now', ?))`).run(catId, name, desc, price, stock, pictureFor(name), `-${minutes} minutes`);
       }
     }
     db.prepare('INSERT INTO categories (name) VALUES (?)').run('Toys');
     db.prepare("UPDATE products SET hidden = 1 WHERE name = 'Scented Candle'").run();
     notes.push('Sample categories and products added.');
   }
+  const upgraded = upgradeSamplePictures();
+  if (upgraded) notes.push(`Added pictures to ${upgraded} sample products.`);
   return notes;
 }
 

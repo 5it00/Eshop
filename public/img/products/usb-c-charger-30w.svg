@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2f1"/><stop offset="1" stop-color="#b2dfdb"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="640" height="440" fill="url(#bg)"/>
+<rect width="640" height="440" fill="url(#glow)"/>
+<ellipse cx="320" cy="372" rx="170" ry="16" fill="#000" opacity="0.10"/>
+
+<rect x="240" y="120" width="160" height="160" rx="26" fill="#fafafa" stroke="#cfd8dc" stroke-width="4"/>
+<rect x="290" y="80" width="14" height="50" rx="4" fill="#90a4ae"/><rect x="336" y="80" width="14" height="50" rx="4" fill="#90a4ae"/>
+<text x="320" y="215" font-family="Arial" font-size="40" font-weight="bold" text-anchor="middle" fill="#26a69a">30W</text>
+<rect x="300" y="268" width="40" height="22" rx="8" fill="#546e7a"/>
+<path d="M320 290 C320 340, 420 330, 440 360" stroke="#eceff1" stroke-width="16" fill="none" stroke-linecap="round"/>
+<path d="M320 290 C320 340, 420 330, 440 360" stroke="#cfd8dc" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.4"/>
+</svg>

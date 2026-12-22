@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2f1"/><stop offset="1" stop-color="#b2dfdb"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="640" height="440" fill="url(#bg)"/>
+<rect width="640" height="440" fill="url(#glow)"/>
+<ellipse cx="320" cy="372" rx="170" ry="16" fill="#000" opacity="0.10"/>
+
+<path d="M150 300 C220 120, 420 360, 490 160" stroke="#212121" stroke-width="18" fill="none" stroke-linecap="round"/>
+<g transform="translate(150 300) rotate(-70)"><rect x="-30" y="-10" width="60" height="70" rx="10" fill="#37474f"/><path d="M-22 -10 H22 L16 -40 H-16 Z" fill="#b0bec5"/></g>
+<g transform="translate(490 160) rotate(110)"><rect x="-30" y="-10" width="60" height="70" rx="10" fill="#37474f"/><path d="M-22 -10 H22 L16 -40 H-16 Z" fill="#b0bec5"/></g>
+<text x="320" y="400" font-family="Arial" font-size="26" font-weight="bold" text-anchor="middle" fill="#00695c">HDMI · 4K · 2m</text>
+</svg>

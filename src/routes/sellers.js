@@ -4,7 +4,7 @@ const { db, getSettings, VISIBLE } = require('../db');
 const { route, requireLogin, notFound } = require('../app');
 const { h, money, csrfField, errorsBox, productImage, pager } = require('../views');
 const { str, normalizePhone, isPhone, parseWholeNumber } = require('../validate');
-const { productFormHtml, readProduct } = require('../productForm');
+const { productFormHtml, readProduct, saveUploads } = require('../productForm');
 const { statusBadge } = require('./checkout');
 const { addressLine, logIn, passwordRules } = require('./accounts');
 const { transaction } = require('../db');
@@ -193,10 +193,11 @@ route('GET', '/seller/products/new', (ctx) => { if (requireSeller(ctx)) sellerPr
 route('POST', '/seller/products/new', (ctx) => {
   const s = requireSeller(ctx);
   if (!s) return;
-  const { p, errors, values } = readProduct(ctx.body);
+  const result = readProduct(ctx);
+  const { p, errors, values } = result;
   if (errors.length) return sellerProductForm(ctx, { p, errors, action: '/seller/products/new' });
   db.prepare('INSERT INTO products (category_id, name, description, price_cents, stock, images, hidden, seller_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(values.category_id, p.name, p.description, values.price_cents, values.stock_n, p.images, p.hidden, s.id);
+    .run(values.category_id, p.name, p.description, values.price_cents, values.stock_n, saveUploads(result), p.hidden, s.id);
   ctx.flash('success', `Product "${p.name}" added.`);
   ctx.redirect('/seller/products');
 });
@@ -211,10 +212,11 @@ route('POST', '/seller/products/:id/edit', (ctx) => {
   if (!s) return;
   const existing = ownProduct(ctx, s);
   if (!existing) return notFound(ctx, 'Product not found');
-  const { p, errors, values } = readProduct(ctx.body);
+  const result = readProduct(ctx);
+  const { p, errors, values } = result;
   if (errors.length) return sellerProductForm(ctx, { p: { ...p, id: existing.id }, errors, action: `/seller/products/${existing.id}/edit` });
   db.prepare('UPDATE products SET category_id=?, name=?, description=?, price_cents=?, stock=?, images=?, hidden=? WHERE id = ? AND seller_id = ?')
-    .run(values.category_id, p.name, p.description, values.price_cents, values.stock_n, p.images, p.hidden, existing.id, s.id);
+    .run(values.category_id, p.name, p.description, values.price_cents, values.stock_n, saveUploads(result), p.hidden, existing.id, s.id);
   ctx.flash('success', `Product "${p.name}" saved.`);
   ctx.redirect('/seller/products');
 });

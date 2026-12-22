@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { db, VISIBLE } = require('./db');
-const { PUBLIC_DIR, SESSION_DAYS, BASE_URL } = require('./config');
+const { PUBLIC_DIR, SESSION_DAYS, BASE_URL, UPLOAD_DIR } = require('./config');
 const SECURE_COOKIE = BASE_URL.startsWith('https://') ? '; Secure' : '';
 const { randomToken, sha256, safeEqual } = require('./security');
 const { layout, h } = require('./views');
@@ -40,6 +40,37 @@ function parseCookies(header) {
   return out;
 }
 
+// Reads a multipart/form-data body (forms with file uploads) without any library.
+function parseMultipart(buf, contentType) {
+  const m = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType || '');
+  if (!m) throw Object.assign(new Error('Bad upload'), { status: 400 });
+  const boundary = Buffer.from(`--${m[1] || m[2]}`);
+  const fields = new URLSearchParams();
+  const files = [];
+  let pos = buf.indexOf(boundary);
+  while (pos !== -1) {
+    const start = pos + boundary.length;
+    if (buf.slice(start, start + 2).toString() === '--') break;
+    const headerEnd = buf.indexOf('\r\n\r\n', start);
+    if (headerEnd === -1) break;
+    const headers = buf.slice(start + 2, headerEnd).toString('utf8');
+    const next = buf.indexOf(boundary, headerEnd);
+    if (next === -1) break;
+    const data = buf.slice(headerEnd + 4, next - 2);
+    const name = (/name="([^"]*)"/i.exec(headers) || [])[1];
+    const filename = (/filename="([^"]*)"/i.exec(headers) || [])[1];
+    if (name !== undefined) {
+      if (filename !== undefined) {
+        if (filename !== '' || data.length) files.push({ field: name, filename: filename.split(/[\\/]/).pop(), data });
+      } else {
+        fields.append(name, data.toString('utf8'));
+      }
+    }
+    pos = next;
+  }
+  return { fields, files };
+}
+
 function readBody(req, limit = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -49,15 +80,21 @@ function readBody(req, limit = 1024 * 1024) {
       if (size > limit) { reject(Object.assign(new Error('Body too large'), { status: 413 })); req.destroy(); return; }
       chunks.push(c);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
 }
 
 function serveStatic(req, res, pathname) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
-  const file = path.normalize(path.join(PUBLIC_DIR, decodeURIComponent(pathname)));
-  if (!file.startsWith(PUBLIC_DIR + path.sep)) return false;
+  let file;
+  const up = /^\/uploads\/([a-f0-9]{32}\.(?:jpg|png|webp|gif))$/.exec(pathname);
+  if (up) {
+    file = path.join(UPLOAD_DIR, up[1]);
+  } else {
+    file = path.normalize(path.join(PUBLIC_DIR, decodeURIComponent(pathname)));
+    if (!file.startsWith(PUBLIC_DIR + path.sep)) return false;
+  }
   let stat;
   try { stat = fs.statSync(file); } catch { return false; }
   if (!stat.isFile()) return false;
@@ -161,9 +198,17 @@ async function handle(req, res) {
 
   const ctx = makeContext(req, res, url);
   try {
+    ctx.files = [];
     if (req.method === 'POST') {
-      const raw = await readBody(req);
-      const form = new URLSearchParams(raw);
+      const type = req.headers['content-type'] || '';
+      let form;
+      if (type.startsWith('multipart/form-data')) {
+        const parsed = parseMultipart(await readBody(req, 12 * 1024 * 1024), type);
+        form = parsed.fields;
+        ctx.files = parsed.files;
+      } else {
+        form = new URLSearchParams((await readBody(req)).toString('utf8'));
+      }
       ctx.form = form;
       for (const [k, v] of form) ctx.body[k] = v;
       if (!ctx.body._csrf || !safeEqual(ctx.body._csrf, ctx.session.csrf)) {

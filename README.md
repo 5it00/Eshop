@@ -55,11 +55,16 @@ Railway settings:
 | Volume | mounted at `/data` (keeps the database between restarts and updates) |
 | `DB_PATH` | `/data/eshop.db` |
 | `OUTBOX_DIR` | `/data/outbox` |
+| `UPLOAD_DIR` | `/data/uploads` (uploaded product photos; defaults to an `uploads` folder next to the database) |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | your admin login, used only on the very first start |
 | `REQUIRE_ADMIN_PASSWORD` | `1` (refuses to start without an admin password) |
 | `BASE_URL` | the public address Railway gives you, starting with `https://` |
 
 The online store and the copy on your PC have **separate databases**.
+
+## Product photos (KAN-49)
+
+Every sample product has its own picture (`public/img/products`). Admins and sellers can upload up to 5 photos at a time (JPG, PNG, WEBP or GIF, max 2 MB each) on the product form. Uploaded photos are saved in `data/uploads` with random names and are not uploaded to GitHub.
 
 ## Emails
 

@@ -150,3 +150,9 @@ h1 small.muted { font-size: 1rem; font-weight: 400; }
 .table td.actions > * { margin-right: 10px; }
 .hero + .card, .hero + .alert { margin-top: 16px; }
 .form > h2:first-of-type { margin-top: 0; }
+
+/* product photos in forms (KAN-49) */
+.photo-list { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.photo-list li { display: grid; gap: 4px; justify-items: start; }
+.photo-list img { border-radius: 6px; border: 1px solid var(--line); object-fit: cover; background: #eef0f5; }
+fieldset.photos { border-style: solid; }
